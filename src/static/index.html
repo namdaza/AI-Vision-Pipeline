@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vision Pipeline Hub - by namdaza</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-bg2"></div>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-eye-low-vision"></i>
+            <span>VisionPipeline.<span>io</span></span>
+        </div>
+        <div class="user-badge">
+            <i class="fa-brands fa-github"></i>
+            <span>namdaza</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-section">
+            <h1 class="main-title">End-to-End <span class="gradient-text">Computer Vision</span> Dashboard</h1>
+            <p class="subtitle">Experience real-time AI classification and simulated product defect detection via standard transfer learning pipelines.</p>
+        </section>
+
+        <!-- Mode Toggle -->
+        <div class="mode-selector">
+            <button class="mode-btn active" id="mode-general" onclick="switchMode('general')">
+                <i class="fa-solid fa-dog"></i> Object Classification
+            </button>
+            <button class="mode-btn" id="mode-defect" onclick="switchMode('defect')">
+                <i class="fa-solid fa-microscope"></i> Defect Detection Demo
+            </button>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left Side: Input (Upload or WebCam) -->
+            <div class="card glass">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-camera"></i> Input Source</h2>
+                    <div class="tab-controls">
+                        <button class="tab-btn active" id="tab-upload" onclick="switchTab('upload')"><i class="fa-solid fa-upload"></i> Upload</button>
+                        <button class="tab-btn" id="tab-webcam" onclick="switchTab('webcam')"><i class="fa-solid fa-video"></i> Live Cam</button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Upload Section -->
+                    <div id="section-upload" class="input-section active">
+                        <div class="upload-box" id="drop-zone">
+                            <input type="file" id="file-input" accept="image/*" hidden>
+                            <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                            <p>Drag & drop your image here or <span class="browse-txt">browse</span></p>
+                            <span class="file-info">Supports JPEG, PNG up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Webcam Section -->
+                    <div id="section-webcam" class="input-section">
+                        <div class="webcam-box">
+                            <video id="webcam" autoplay playsinline></video>
+                            <canvas id="snapshot-canvas" style="display:none;"></canvas>
+                            <button id="capture-btn" class="action-btn" disabled>
+                                <i class="fa-solid fa-circle"></i> Capture & Predict
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Container -->
+                    <div class="preview-container" id="preview-container" style="display: none;">
+                        <h3>Image Preview</h3>
+                        <div class="image-wrapper">
+                            <img id="image-preview" src="" alt="Preview">
+                        </div>
+                        <button class="clear-btn" onclick="clearPreview()"><i class="fa-solid fa-trash"></i> Remove Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Predictions / Pipeline -->
+            <div class="card glass">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-square-poll-vertical"></i> Pipeline Output</h2>
+                    <span class="status-indicator" id="api-status">API Ready</span>
+                </div>
+
+                <div class="card-body results-body">
+                    <!-- Loading Spinner -->
+                    <div class="spinner-container" id="loading-spinner" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Running Neural Network Inference...</p>
+                    </div>
+
+                    <!-- Placeholder before action -->
+                    <div class="empty-state" id="empty-results">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <p>Provide an image or use the camera to visualize the AI inference stage.</p>
+                    </div>
+
+                    <!-- Results: Object Classification -->
+                    <div id="results-general" style="display: none;">
+                        <h3>Top Classifications</h3>
+                        <div id="prediction-list" class="prediction-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Results: Defect Detection -->
+                    <div id="results-defect" style="display: none;">
+                        <div class="defect-result-banner" id="defect-banner">
+                            <div class="defect-icon-circle">
+                                <i class="fa-solid fa-circle-check" id="defect-status-icon"></i>
+                            </div>
+                            <h2 id="defect-status-txt">PASS</h2>
+                            <p id="defect-confidence">Confidence: 98.2%</p>
+                        </div>
+                        <div class="defect-details">
+                            <div class="detail-row">
+                                <span>Detected Issue:</span>
+                                <strong id="defect-issue-txt">None</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Action Item:</span>
+                                <strong id="defect-action-txt">Proceed to packaging</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- End-to-End Pipeline Explainer -->
+        <section class="pipeline-explainer card glass">
+            <h2><i class="fa-solid fa-diagram-project"></i> Pipeline Overview</h2>
+            <div class="pipeline-steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h4>Labeling</h4>
+                    <p>Organize raw data into specific folders mapping to categories.</p>
+                </div>
+                <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h4>Training</h4>
+                    <p>Transfer learning utilizing ResNet/MobileNet via Google Colab.</p>
+                </div>
+                <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h4>Serving</h4>
+                    <p>Wrapping PyTorch/TensorFlow weight parameters with FastAPI.</p>
+                </div>
+                <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <h4>Interface</h4>
+                    <p>Smooth client interaction delivering predictive payloads.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 namdaza Computer Vision Portfolio. Crafted for technical excellence.</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
